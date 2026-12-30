@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Python 3.13 strict compile check (zero warnings)
+        run: |
+          python -W error -m py_compile \
+            learning_system/*.py \
+            scripts/*.py \
+            tests/*.py
+
+      - name: Frontend JS syntax check
+        run: |
+          for f in learning_system/static/*.js; do
+            node --check "$f"
+          done
+
+      - name: Run full stdlib unittest suite (20 tests)
+        run: python -m unittest discover -s tests -v
