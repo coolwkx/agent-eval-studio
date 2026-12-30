@@ -1,0 +1,2 @@
+# Preserve Windows CRLF line endings for batch launcher
+*.bat text eol=crlf

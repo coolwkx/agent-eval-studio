@@ -1,0 +1,24 @@
+# Personal learning data, local databases, uploaded files & secrets (never share!)
+learning_system/data/
+learning_system/uploads/
+daily_checkin.md
+.env
+*.env.local
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Exported share packages & temporary reports
+*.zip
+dist/
+exports/
+.pytest_cache/
+
+# OS / IDE noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

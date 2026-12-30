@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent 评测实战工坊 · 学测练一体化平台</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='26' fill='%23fff'%3EAE%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Minimal 4-Domain Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">评</div>
+        <div>
+          <div class="brand-title">Agent 评测实战工坊</div>
+          <div class="brand-sub">Agent Eval · 学 · 测 · 练 · 分享</div>
+        </div>
+      </div>
+
+      <!-- Quiet Workspace Switcher -->
+      <div class="ws-switcher">
+        <label class="ws-label" for="sidebar-ws-select">当前学习空间</label>
+        <select id="sidebar-ws-select" class="select-input ws-select" aria-label="切换学习空间"></select>
+      </div>
+
+      <!-- Compact Progress Summary -->
+      <div class="progress-compact">
+        <div class="progress-row">
+          <span>30 天进度</span>
+          <strong id="overall-fraction">0 / 30</strong>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="overall-bar" style="width:0%"></div>
+        </div>
+        <div class="progress-sub" id="streak-text">连续打卡 0 天</div>
+      </div>
+
+      <!-- Strictly 4 Clean Top-Level Core Domains -->
+      <nav class="nav-menu" aria-label="四大核心域导航">
+        <button type="button" class="nav-item active" data-domain="learn">
+          <span class="nav-label">学习</span>
+          <span class="nav-count" id="nav-active-day">W1-D1</span>
+        </button>
+        <button type="button" class="nav-item" data-domain="quiz">
+          <span class="nav-label">测试</span>
+          <span class="nav-count" id="nav-quiz-badge">66 题</span>
+        </button>
+        <button type="button" class="nav-item" data-domain="lab">
+          <span class="nav-label">实操台</span>
+          <span class="nav-count" id="nav-lab-badge">0 条记录</span>
+        </button>
+        <button type="button" class="nav-item" data-domain="share">
+          <span class="nav-label">进度与分享</span>
+          <span class="nav-count" id="nav-files-count">0 份</span>
+        </button>
+      </nav>
+
+      <!-- Subtle Footer -->
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-subtle btn-block btn-sm" id="btn-copy-brief">
+          复制战报给 AI 教练
+        </button>
+        <div class="footer-row">
+          <button type="button" class="btn btn-ghost btn-xs" id="btn-open-profile">项目档案</button>
+          <button type="button" class="btn btn-ghost btn-xs" id="btn-toggle-theme">深浅主题</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main-area">
+      <!-- Single Calm Topbar (Domain Subtabs + Sync) -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="topbar-subtabs" id="topbar-subtabs" role="tablist"></div>
+        </div>
+        <div class="topbar-right">
+          <label class="term-toggle" title="开启后在中文旁边显示行业英文原词">
+            <input type="checkbox" id="toggle-en-terms" />
+            <span>显示英文术语</span>
+          </label>
+          <span class="topbar-sep">·</span>
+          <button type="button" class="link-btn" id="btn-open-drawer">
+            待推进 (<span id="drawer-badge-count">0</span>)
+          </button>
+          <span class="topbar-sep">·</span>
+          <span class="sync-status">
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span id="sync-text">已同步</span>
+          </span>
+        </div>
+      </header>
+
+      <!-- ==================== DOMAIN 1: 学习 (今日学习 / 白皮书精读 / 速查与书签) ==================== -->
+      <section class="domain-view active" id="domain-learn">
+        <!-- Sub-view 1.1: 今日学习（极简 3 步强联动） -->
+        <div class="subview active" id="sub-learn-today">
+          <div class="focus-shell">
+            <div class="setup-strip" id="setup-strip" style="display:none;">
+              <span>还没设置你的实战技术栈和业务场景，设置后学习与实操更有针对性</span>
+              <button type="button" class="btn btn-primary btn-xs" id="btn-strip-profile">10 秒配置</button>
+            </div>
+
+            <div class="lesson-header">
+              <div class="lesson-nav">
+                <div class="lesson-nav-btns">
+                  <button type="button" class="btn btn-ghost btn-xs" id="btn-prev-day">‹ 上一天</button>
+                  <span class="lesson-meta" id="day-breadcrumb">W1-D1 · 阶段一 · 约 50 分钟</span>
+                  <button type="button" class="btn btn-ghost btn-xs" id="btn-next-day">下一天 ›</button>
+                </div>
+                <span class="status-badge status-in_progress" id="day-status-badge">进行中</span>
+              </div>
+
+              <h1 class="lesson-title" id="day-title">加载中...</h1>
+              <p class="lesson-goal" id="day-deliverable-line"></p>
+
+              <div class="step-tabs" role="tablist" aria-label="今日学习三步">
+                <button type="button" class="step-tab active" data-step="1" id="tab-step-1" role="tab">
+                  <span class="step-idx">1</span> 精读理解
+                </button>
+                <button type="button" class="step-tab" data-step="2" id="tab-step-2" role="tab">
+                  <span class="step-idx">2</span> 实操演练 <span class="step-mini" id="step2-mini">0/4</span>
+                </button>
+                <button type="button" class="step-tab" data-step="3" id="tab-step-3" role="tab">
+                  <span class="step-idx">3</span> 测验与打卡
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 1 -->
+            <div class="step-panel active" id="panel-step-1">
+              <div class="panel-block">
+                <div class="block-head">
+                  <h2>今日必读章节（离线精读优先，支持全屏与原网页）</h2>
+                  <button type="button" class="link-btn" id="btn-today-upload-wp">+ 上传本地白皮书 PDF</button>
+                </div>
+                <div class="clean-list" id="today-reading-list"></div>
+              </div>
+
+              <div class="panel-block">
+                <div class="block-head"><h2>核心要点提炼</h2></div>
+                <ul class="clean-bullets" id="theory-list"></ul>
+              </div>
+
+              <div class="panel-footer">
+                <button type="button" class="btn btn-primary" id="btn-to-step-2">读完了，进入第 2 步：实操演练 →</button>
+              </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div class="step-panel" id="panel-step-2">
+              <div class="lab-link-banner" id="today-lab-banner">
+                <div>
+                  <div class="lab-link-title" id="today-lab-label">一键去内置实操台跑今日实验</div>
+                  <div class="lab-link-hint" id="today-lab-hint">零 API Key 离线即跑，真实落盘 SQLite Trace 与实验数据</div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-go-today-lab">进入实操台 →</button>
+              </div>
+
+              <div class="panel-block">
+                <div class="block-head">
+                  <h2>今日实操清单</h2>
+                  <span class="muted-text" id="subtask-counter">0 / 4 已完成</span>
+                </div>
+                <div class="subtask-list" id="subtask-list"></div>
+              </div>
+
+              <div class="panel-block" id="code-section">
+                <div class="code-section">
+                  <div class="code-header">
+                    <span class="code-title" id="code-title">参考代码 / 命令</span>
+                    <button type="button" class="btn btn-ghost btn-xs" id="btn-copy-code">复制代码</button>
+                  </div>
+                  <pre class="code-block"><code id="code-content"></code></pre>
+                </div>
+              </div>
+
+              <div class="quiet-helpers">
+                <details class="quiet-detail">
+                  <summary>卡住了？查看 15 分钟破局提示</summary>
+                  <p id="day-push-hint"></p>
+                </details>
+                <details class="quiet-detail">
+                  <summary>今天时间不够？查看 15 分钟保底方案</summary>
+                  <p id="day-mvp"></p>
+                </details>
+              </div>
+
+              <div class="panel-footer">
+                <button type="button" class="btn btn-ghost" id="btn-back-step-1">← 返回第 1 步</button>
+                <button type="button" class="btn btn-primary" id="btn-to-step-3">做完了，进入第 3 步：测验与打卡 →</button>
+              </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div class="step-panel" id="panel-step-3">
+              <div class="done-strip" id="today-done-banner" style="display:none;">
+                <span>本日任务已完成打卡，笔记、测验与附件已同步归档。</span>
+                <button type="button" class="btn btn-primary btn-xs" id="btn-go-next-day">开始下一天 →</button>
+              </div>
+
+              <!-- Today Closed-Loop Snapshot Strip (Quiz Score + Lab Snapshot) -->
+              <div class="closure-strip" id="today-closure-strip">
+                <div class="closure-item">
+                  <span class="closure-label">今日微测成绩</span>
+                  <strong id="today-quiz-status">尚未作答</strong>
+                  <button type="button" class="link-btn" id="btn-go-today-quiz">去做今日微测 →</button>
+                </div>
+                <div class="closure-item">
+                  <span class="closure-label">内置实操台沉淀</span>
+                  <strong id="today-lab-snapshot">0 条记录 · 0 次评测</strong>
+                  <button type="button" class="link-btn" id="btn-go-lab-from-step3">查看实操台 →</button>
+                </div>
+              </div>
+
+              <div class="panel-block">
+                <div class="block-head">
+                  <h2>作业笔记（自动保存）</h2>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <span class="save-indicator" id="note-save-status">自动保存</span>
+                    <div class="editor-tabs">
+                      <button type="button" class="mini-tab active" id="tab-note-edit">编辑</button>
+                      <button type="button" class="mini-tab" id="tab-note-preview">预览</button>
+                    </div>
+                  </div>
+                </div>
+                <textarea id="input-notes" rows="6" placeholder="写下今日白皮书笔记、实操结论或问题思考（支持 Markdown）..."></textarea>
+                <div class="note-preview md-body" id="note-preview-box" style="display:none;"></div>
+              </div>
+
+              <div class="panel-block">
+                <div class="block-head">
+                  <h2>上传作业文件（PDF / 截图 / 代码 / JSON / MD）</h2>
+                  <button type="button" class="btn btn-subtle btn-xs" id="btn-pick-day-file">+ 选择文件上传</button>
+                </div>
+                <input type="file" id="day-file-input" multiple hidden accept=".pdf,.md,.markdown,.txt,.json,.py,.ts,.js,.yaml,.yml,.csv,.png,.jpg,.jpeg,.webp,.gif,.html,.htm,.log,.sql" />
+                <div class="compact-dropzone" id="day-upload-zone">
+                  拖放文件到此处，或点击右上角上传（单文件最大 20 MB，支持站内预览）
+                </div>
+                <div class="attachment-list" id="day-attachment-list"></div>
+
+                <div class="link-row">
+                  <input type="text" id="input-deliverable-link" placeholder="可选：附带 Langfuse 实验或仓库链接（http://...）" />
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-open-deliverable-link">打开 ↗</button>
+                </div>
+              </div>
+
+              <div class="blocker-box" id="blocker-box" style="display:none;">
+                <label for="input-blocker">记录当前卡点（将加入待推进清单）：</label>
+                <div class="blocker-row">
+                  <input type="text" id="input-blocker" placeholder="简述报错或卡住的具体步骤..." />
+                  <button type="button" class="btn btn-danger btn-sm" id="btn-save-blocker">保存阻塞</button>
+                </div>
+              </div>
+
+              <div class="panel-footer panel-footer-checkin">
+                <button type="button" class="btn btn-ghost" id="btn-back-step-2">← 返回第 2 步</button>
+                <div class="checkin-actions">
+                  <button type="button" class="link-btn" id="btn-mark-todo">重置</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-mark-blocked">遇到卡点</button>
+                  <button type="button" class="btn btn-warning btn-sm" id="btn-mark-mvp">15 分钟保底</button>
+                  <button type="button" class="btn btn-success" id="btn-mark-done">提交并完成今日打卡</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-view 1.2: 白皮书结构化精读 + 交互计算器 + PDF 阅览 -->
+        <div class="subview" id="sub-learn-reader">
+          <div class="reader-layout" id="reader-layout">
+            <aside class="reader-toc card" id="reader-toc">
+              <div class="toc-section-title">内置白皮书结构化精读（离线优先）</div>
+              <div class="toc-list" id="toc-builtin-list"></div>
+
+              <div class="toc-section-title" style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;">
+                <span>我上传的 PDF / 资料</span>
+                <button type="button" class="link-btn" id="btn-lib-upload">+ 上传</button>
+              </div>
+              <input type="file" id="lib-file-input" multiple hidden accept=".pdf,.md,.markdown,.txt,.json,.py,.ts,.js,.yaml,.yml,.csv,.png,.jpg,.jpeg,.webp,.gif,.html,.htm,.log,.sql" />
+              <div class="toc-list" id="toc-uploaded-list"></div>
+            </aside>
+
+            <div class="reader-stage card" id="reader-stage">
+              <div class="reader-top">
+                <div class="reader-top-main">
+                  <button type="button" class="btn btn-ghost btn-xs" id="btn-toggle-toc">收起目录</button>
+                  <div>
+                    <div class="reader-meta" id="reader-meta">美团《Agent 评测白皮书》</div>
+                    <h2 class="reader-title" id="reader-title">请选择左侧文档开始阅读</h2>
+                  </div>
+                </div>
+                <div class="reader-actions" id="reader-actions"></div>
+              </div>
+              <div class="reader-body md-body" id="reader-body"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-view 1.3: 速查手册与官方书签 -->
+        <div class="subview" id="sub-learn-handbook">
+          <div class="section-header">
+            <div>
+              <h1>企业级速查手册与官方书签</h1>
+              <p class="section-sub">涵盖白皮书四层体系、8 大企业专项专题（含 TypeScript SDK v4+）及官方网页书签。</p>
+            </div>
+            <div class="handbook-controls">
+              <input type="search" id="handbook-search" class="search-input" placeholder="搜索公式 / 代码 / 专题..." />
+              <div class="filter-pills" id="handbook-cats"></div>
+            </div>
+          </div>
+          <div class="handbook-grid" id="handbook-grid"></div>
+
+          <div class="card" style="margin-top:20px;">
+            <div class="card-header">
+              <h2>官方网页书签（支持站内全屏浏览或新标签打开）</h2>
+            </div>
+            <div class="bookmark-form" style="margin-bottom:14px;">
+              <input type="text" id="bm-title" placeholder="网页标题" />
+              <input type="text" id="bm-url" placeholder="https://..." />
+              <input type="text" id="bm-cat" placeholder="分类（可选）" style="max-width:160px;" />
+              <button type="button" class="btn btn-primary btn-sm" id="btn-add-bookmark">添加书签</button>
+            </div>
+            <div class="bookmarks-grid" id="bookmarks-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== DOMAIN 2: 测试 (每日微测 / 阶段通关考 / 错题本 / 架构师答辩) ==================== -->
+      <section class="domain-view" id="domain-quiz">
+        <div class="subview active" id="sub-quiz-daily"></div>
+        <div class="subview" id="sub-quiz-stage"></div>
+        <div class="subview" id="sub-quiz-wrong"></div>
+        <div class="subview" id="sub-quiz-gates"></div>
+      </section>
+
+      <!-- ==================== DOMAIN 3: 实操台 (6 个子模块，一次只显示一个) ==================== -->
+      <section class="domain-view" id="domain-lab">
+        <div class="subview active" id="sub-lab-sandbox"></div>
+        <div class="subview" id="sub-lab-traces"></div>
+        <div class="subview" id="sub-lab-datasets"></div>
+        <div class="subview" id="sub-lab-experiments"></div>
+        <div class="subview" id="sub-lab-calibration"></div>
+        <div class="subview" id="sub-lab-gates"></div>
+      </section>
+
+      <!-- ==================== DOMAIN 4: 进度与分享 (地图 / 指标战报 / 作业库 / 空间与分享导出) ==================== -->
+      <section class="domain-view" id="domain-share">
+        <div class="subview active" id="sub-share-roadmap"></div>
+        <div class="subview" id="sub-share-metrics"></div>
+        <div class="subview" id="sub-share-submissions"></div>
+        <div class="subview" id="sub-share-export"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Full-Viewport Immersive Reader Overlay (100vw × 100vh + Side Notes) -->
+  <div class="immersive-overlay" id="immersive-overlay" role="dialog" aria-modal="true" aria-labelledby="imm-title" style="display:none;">
+    <div class="imm-toolbar">
+      <div class="imm-left">
+        <button type="button" class="btn btn-ghost btn-xs" id="btn-imm-close">← 退出全屏</button>
+        <span class="imm-badge" id="imm-badge">精读</span>
+        <span class="imm-title" id="imm-title">文档标题</span>
+      </div>
+      <div class="imm-right">
+        <button type="button" class="btn btn-subtle btn-xs" id="btn-imm-switch-mode" style="display:none;">切换原网页</button>
+        <a class="btn btn-ghost btn-xs" id="btn-imm-ext" href="#" target="_blank" rel="noopener" style="display:none;">新标签 ↗</a>
+        <button type="button" class="btn btn-ghost btn-xs" id="btn-imm-toggle-notes">边读边记笔记</button>
+      </div>
+    </div>
+    <div class="imm-workspace">
+      <div class="imm-content" id="imm-content"></div>
+      <aside class="imm-notes-pane" id="imm-notes-pane" style="display:none;">
+        <div class="imm-notes-head">
+          <div>
+            <strong id="imm-notes-day-label">今日笔记</strong>
+            <div class="muted-text" style="font-size:11.5px;">实时同步至当前任务</div>
+          </div>
+          <span class="save-indicator" id="imm-note-status">已同步</span>
+        </div>
+        <textarea id="imm-notes-input" class="imm-notes-textarea" placeholder="边读边记下关键概念、公式或疑问..."></textarea>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Push Queue & Logs Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" style="display:none;">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-header">
+        <h2 id="drawer-title">待推进清单与日志</h2>
+        <button type="button" class="btn-icon" id="btn-close-drawer" aria-label="关闭">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="push-queue" id="push-queue"></div>
+        <hr class="drawer-divider" />
+        <div class="block-head" style="margin-bottom:8px;">
+          <h2>推进日志</h2>
+        </div>
+        <div class="log-input-row">
+          <input type="text" id="input-log" placeholder="记录一条进展..." />
+          <button type="button" class="btn btn-primary btn-xs" id="btn-add-log">添加</button>
+        </div>
+        <div class="log-list" id="log-list"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Profile Modal -->
+  <div class="modal-backdrop" id="profile-modal" style="display:none;">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+      <div class="modal-header">
+        <h2 id="profile-modal-title">项目实战档案（贯穿 30 天）</h2>
+        <button type="button" class="btn-icon" id="btn-close-profile" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="prof-stack">实战技术栈</label>
+          <div class="quick-chips">
+            <button type="button" class="chip" data-target="prof-stack" data-val="Python (SDK v3+)">Python (SDK v3+)</button>
+            <button type="button" class="chip" data-target="prof-stack" data-val="TypeScript (SDK v4+)">TypeScript (SDK v4+)</button>
+          </div>
+          <input type="text" id="prof-stack" placeholder="例如：Python (SDK v3+)" />
+        </div>
+        <div class="form-group">
+          <label for="prof-scenario">目标业务场景</label>
+          <div class="quick-chips">
+            <button type="button" class="chip" data-target="prof-scenario" data-val="商家经营/广告投放助手">商家广告助手</button>
+            <button type="button" class="chip" data-target="prof-scenario" data-val="RAG 商家知识库问答">RAG 知识库</button>
+            <button type="button" class="chip" data-target="prof-scenario" data-val="客服 SOP 售后助手">客服 SOP</button>
+          </div>
+          <input type="text" id="prof-scenario" placeholder="例如：商家经营/广告投放助手" />
+        </div>
+        <div class="form-group">
+          <label for="prof-langfuse">Langfuse 部署模式</label>
+          <div class="quick-chips">
+            <button type="button" class="chip" data-target="prof-langfuse" data-val="内置离线实操台 + Cloud SaaS Hobby">内置实操台 + Cloud</button>
+            <button type="button" class="chip" data-target="prof-langfuse" data-val="本地 Docker Compose v3">本地 Docker v3</button>
+          </div>
+          <input type="text" id="prof-langfuse" placeholder="例如：Cloud SaaS Hobby 免费版" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="prof-target-model">待测模型</label>
+            <input type="text" id="prof-target-model" placeholder="如 gpt-4o-mini / qwen-max" />
+          </div>
+          <div class="form-group">
+            <label for="prof-judge-model">裁判模型（推荐异构更强）</label>
+            <input type="text" id="prof-judge-model" placeholder="如 gpt-4o-2024-08-06 / claude" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="btn-cancel-profile">取消</button>
+        <button type="button" class="btn btn-primary" id="btn-save-profile">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- File / Trace Modal -->
+  <div class="modal-backdrop" id="preview-modal" style="display:none;">
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
+      <div class="modal-header">
+        <h2 id="preview-modal-title">详情预览</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <a id="preview-download-link" class="btn btn-subtle btn-xs" href="#" target="_blank" rel="noopener" style="display:none;">下载文件</a>
+          <button type="button" class="btn-icon" id="btn-close-preview" aria-label="关闭">✕</button>
+        </div>
+      </div>
+      <div class="modal-body preview-modal-body" id="preview-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+  <script src="/quiz_ui.js"></script>
+  <script src="/lab_ui.js"></script>
+  <script src="/progress_ui.js"></script>
+</body>
+</html>
