@@ -1,7 +1,29 @@
 # Agent 评测实战工坊（Agent Eval Studio）· 美团白皮书 × Langfuse 一体化平台
 
+[![CI](https://github.com/coolwkx/agent-eval-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/coolwkx/agent-eval-studio/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B%20stdlib%20only-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 一套**零第三方依赖、完全离线可跑通、开箱即可分享**的 Agent 评测「**学 → 测 → 练 → 分享**」一体化本地平台。
 融合美团技术团队《Agent 评测白皮书》全系列方法论与 Langfuse OpenTelemetry 工程范式，内置 SQLite 实验台、「左聊右画」多轮对话沙箱与 5 站因果评测闭环——**无需购买 API Key、无需安装 16GB Docker**，双击即可完整体验从白皮书精读、自动判分测验、多轮交互式调试、5 站因果归因、离线 `pass^k` 批量实验 Diff、盲标 Kappa 校准到 CI 质量门禁的全链路实战。
+
+---
+
+## 界面预览（零密钥离线实测）
+
+> 以下全部截图均采集自内置「演示沙箱」零密钥离线运行环境，不包含任何个人学习记录或真实凭据。
+
+### 1.「左聊右画」多轮实战工作台（商家广告预算助手 · 故障与间接注入联动）
+![多轮实战工作台与实时业务画面](docs/screenshots/01-workbench-chat.png)
+
+### 2. 核心评测闭环：因果透视 · 同句对比 · 批量统计 · 隐私脱敏
+| 5 站因果评测透视（闪购 RAG 节点定位与双层归因） | 同句跨版本前后对比（节点灯由红/橙修复变绿） |
+| :---: | :---: |
+| ![5 站因果评测透视](docs/screenshots/02-causal-xray.png) | ![同句跨版本前后对比](docs/screenshots/03-before-after-diff.png) |
+
+| 离线批量评测与版本横评（统计显著性 & 零退化放行） | 调用记录时间轴与 5 类 PII 自动脱敏（不误伤正常单号） |
+| :---: | :---: |
+| ![离线批量评测与版本横评](docs/screenshots/04-batch-eval-diff.png) | ![调用记录与 PII 自动脱敏对比](docs/screenshots/05-pii-masking-trace.png) |
 
 ---
 
@@ -47,6 +69,8 @@ Agent eval/
 ├── LICENSE                            # MIT 开源许可
 ├── .gitignore                         # 严格忽略个人 data/、uploads/、.env、*.zip
 ├── 启动学习系统.bat                    # Windows CRLF 一键启动器（毫秒健康探针）
+├── docs/
+│   └── screenshots/                   # 离线演示沙箱高清界面截图（供 README 预览）
 ├── scripts/
 │   └── export_share_package.py        # 导出干净可分享源码 .zip（自动剔除个人数据）
 ├── tests/
